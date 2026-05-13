@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=1.5">
+  <title>⚽ Футбольные карточки | Легенды</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 30%, #1a2f14, #091a06);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+      padding: 20px;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 750px;
+      background: #faf3e0;
+      border-radius: 56px;
+      box-shadow: 0 40px 60px rgba(0, 0, 0, 0.7), inset 0 3px 14px #ffffdd;
+      padding: 28px 22px 30px;
+      border: 3px solid #caa44b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #2b4d1a;
+      text-shadow: 2px 2px 0 #f3c74d;
+    }
+
+    .balance-panel {
+      background: #1f3315;
+      border-radius: 50px;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      box-shadow: 0 9px 0 #0a1705;
+      border: 2px solid #c9a03a;
+      color: #fadf7f;
+      font-weight: bold;
+      font-size: 1.4rem;
+      gap: 10px;
+    }
+
+    .gems {
+      background: #fecb4c;
+      color: #2b2b0c;
+      border-radius: 40px;
+      padding: 8px 26px;
+      font-size: 1.7rem;
+      font-weight: 800;
+      box-shadow: inset 0 -5px 0 #b57c1c;
+    }
+
+    .card-area {
+      background: #dbbc7c;
+      width: 100%;
+      border-radius: 60px;
+      padding: 20px 20px 15px;
+      background: #ddc094;
+      box-shadow: inset 0 0 18px #7b623b, 0 14px 22px black;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .card {
+      width: 230px;
+      height: 310px;
+      background: radial-gradient(circle at 20% 30%, #fef7e6, #cfb187);
+      border-radius: 32px;
+      box-shadow: 0 22px 32px rgba(0, 0, 0, 0.55), inset 0 0 24px #ffe5b9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      border: 4px solid #b88937;
+      margin-bottom: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Легендарная обводка (Роналду, Месси, Мбаппе, Холанд) */
+    .card.legendary-glow {
+      animation: legendaryPulse 1.5s infinite alternate, legendaryBorder 3s infinite linear;
+      box-shadow: 0 0 40px #ffd700, 0 0 70px #ff8c00, 0 22px 32px black;
+      border: 5px solid transparent;
+      background-clip: padding-box;
+    }
+
+    @keyframes legendaryPulse {
+      0% { box-shadow: 0 0 35px #ffd700, 0 0 60px #ff8c00; }
+      100% { box-shadow: 0 0 60px #ffec8b, 0 0 90px #ff4500; }
+    }
+    @keyframes legendaryBorder {
+      0% { border-color: #ffd700; }
+      25% { border-color: #ffaa00; }
+      50% { border-color: #ff8c00; }
+      75% { border-color: #ffaa00; }
+      100% { border-color: #ffd700; }
+    }
+
+    /* Радужная подсветка только для Роналду */
+    .card.rainbow-glow {
+      animation: rainbowPulse 1.2s infinite alternate, rainbowBorder 2s infinite linear;
+      box-shadow: 0 0 35px gold, 0 0 65px #ffaa00, 0 22px 32px black;
+      border: 4px solid transparent;
+      background-clip: padding-box;
+    }
+
+    @keyframes rainbowPulse {
+      0% { box-shadow: 0 0 30px #ffd700, 0 0 55px #ff8c00; }
+      100% { box-shadow: 0 0 55px #ffec8b, 0 0 80px #ff4500; }
+    }
+    @keyframes rainbowBorder {
+      0% { border-color: #ff0000; }
+      25% { border-color: #ffaa00; }
+      50% { border-color: #00ff00; }
+      75% { border-color: #0088ff; }
+      100% { border-color: #ff00ff; }
+    }
+
+    .player-img {
+      width: 145px;
+      height: 145px;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #fff3d6;
+      box-shadow: 0 6px 16px black;
+      margin-top: 5px;
+      border: 4px solid #d4a348;
+    }
+
+    .player-name {
+      font-weight: 800;
+      font-size: 1.3rem;
+      background: #fdeec2;
+      padding: 6px 20px;
+      border-radius: 30px;
+      margin-top: 10px;
+      color: #2d4716;
+      border: 2px solid #b38b4a;
+    }
+
+    .coin-value {
+      background: #f5cb5c;
+      border-radius: 24px;
+      padding: 4px 20px;
+      font-weight: bold;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #2b2b0c;
+      box-shadow: 0 3px 0 #b88631;
+    }
+
+    .silhouette-text {
+      color: #bfbfbf;
+      font-weight: bold;
+      font-size: 2rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .btn {
+      background: #fecb4c;
+      border: none;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 14px 22px;
+      border-radius: 50px;
+      color: #1f3d08;
+      box-shadow: 0 7px 0 #c49a2b, 0 8px 18px rgba(0,0,0,0.35);
+      cursor: pointer;
+      transition: 0.07s;
+      border: 2px solid #ffe28c;
+      text-transform: uppercase;
+    }
+    .btn:active { transform: translateY(4px); box-shadow: 0 3px 0 #c49a2b; }
+    .btn:disabled { opacity: 0.5; transform: translateY(2px); pointer-events: none; }
+
+    .sell-btn { background: #e6673c; color: white; }
+
+    .inventory {
+      background: #c7a45b;
+      border-radius: 34px;
+      padding: 10px 15px;
+      width: 100%;
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #ba9b5c;
+      box-shadow: inset 0 0 12px #4d3a1f;
+      justify-content: center;
+    }
+
+    .inv-item {
+      background: #f7ebcf;
+      border-radius: 22px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      border: 2px solid #b18631;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    .inv-item:hover { background: #ffecb3; }
+    .inv-item img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+
+    .collection-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 5px;
+    }
+    .mini-card {
+      background: #ebd7b0;
+      border-radius: 14px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid #ac873e;
+    }
+    .mini-card img { width: 24px; height: 24px; border-radius: 50%; }
+
+    .big-message {
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: gold;
+      padding: 20px 40px;
+      font-size: 2.5rem;
+      font-weight: 900;
+      border-radius: 30px;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 0 70px orange;
+      text-align: center;
+      animation: popIn 0.4s;
+    }
+    @keyframes popIn { 0%{transform: translate(-50%,-50%) scale(0.2);} 80%{transform: translate(-50%,-50%) scale(1.1);} }
+
+    .confetti {
+      position: fixed;
+      top: -10px;
+      z-index: 1000;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    .world-cup-section {
+      background: linear-gradient(135deg, #1a3a5c, #0d2137);
+      border-radius: 30px;
+      padding: 15px 20px;
+      width: 100%;
+      text-align: center;
+      color: white;
+      border: 3px solid #ffd700;
+      box-shadow: 0 0 20px rgba(255,215,0,0.3);
+    }
+    .world-cup-section h3 {
+      font-size: 1.5rem;
+      margin-bottom: 5px;
+    }
+    .world-cup-section .locked {
+      font-size: 2rem;
+      filter: grayscale(1);
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <div id="ronaldoMessage" class="big-message">🔥 ВАМ ВЫПАЛ: РОНАЛДО! 🔥</div>
+  <h1>⚽FT CARDS</h1>
+  <div class="balance-panel">
+    <span>💎 Гемы:</span> 
+    <span class="gems" id="gemDisplay">10</span>
+  </div>
+
+  <div class="card-area">
+    <div id="cardContainer" class="card silhouette"><span class="silhouette-text">???</span></div>
+    <div id="statusMessage" style="font-weight:bold; color:#2b481c;">Открой карточку</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="openPackBtn">🎴 Открыть (5💎)</button>
+    <button class="btn" id="open10Btn" disabled>🔥 Открыть 10 (50💎)</button>
+    <button class="btn sell-btn" id="sellBtn">💰 Продать со стола</button>
+  </div>
+
+  <div style="font-weight:bold;">🎒 ИНВЕНТАРЬ (кликни чтобы продать):</div>
+  <div class="inventory" id="inventoryContainer"></div>
+
+  <!-- Чемпионат мира -->
+  <div class="world-cup-section">
+    <h3>🏆 ЧЕМПИОНАТ МИРА 2026</h3>
+    <div class="locked">🔒</div>
+    <p>Откроется 01.06.2026</p>
+  </div>
+
+  <div style="font-weight:bold; margin-top:5px;">📋 Все карточки (шанс):</div>
+  <div class="collection-preview" id="collectionPreview"></div>
+</div>
+
+<script>
+  (function() {
+    // ========== СПИСОК ИГРОКОВ ==========
+    const players = [
+      { id: 'ronaldo', name: 'КРИШТИАНУ РОНАЛДУ', shortName: 'Роналду', value: 200, chance: 0.005, rarity: 'legendary', img: 'ronaldo.jpg' },
+      { id: 'messi', name: 'ЛИОНЕЛЬ МЕССИ', shortName: 'Месси', value: 180, chance: 0.008, rarity: 'legendary', img: 'messi.jpg' },
+      { id: 'mbappe', name: 'КИЛИАН МБАППЕ', shortName: 'Мбаппе', value: 150, chance: 0.012, rarity: 'legendary', img: 'mbappe.jpg' },
+      { id: 'haaland', name: 'ЭРЛИНГ ХОЛАНД', shortName: 'Холанд', value: 140, chance: 0.015, rarity: 'legendary', img: 'haaland.jpg' },
+      { id: 'neymar', name: 'НЕЙМАР JR', shortName: 'Неймар', value: 35, chance: 0.05, rarity: 'rare', img: 'neymar.jpg' },
+      { id: 'salah', name: 'МОХАМЕД САЛАХ', shortName: 'Салах', value: 30, chance: 0.05, rarity: 'rare', img: 'salah.jpg' },
+      { id: 'vinijr', name: 'ВИНИСИУС JR', shortName: 'Винисиус', value: 28, chance: 0.055, rarity: 'rare', img: 'vinijr.jpg' },
+      { id: 'debruyne', name: 'КЕВИН ДЕ БРЁЙНЕ', shortName: 'Де Брёйне', value: 25, chance: 0.055, rarity: 'rare', img: 'debruyne.jpg' },
+      { id: 'kane', name: 'ГАРРИ КЕЙН', shortName: 'Кейн', value: 22, chance: 0.07, rarity: 'rare', img: 'kane.jpg' },
+      { id: 'courtois', name: 'ТИБО КУРТУА', shortName: 'Куртуа', value: 8, chance: 0.10, rarity: 'uncommon', img: 'courtois.jpg' },
+      { id: 'modric', name: 'ЛУКА МОДРИЧ', shortName: 'Модрич', value: 6, chance: 0.10, rarity: 'uncommon', img: 'modric.jpg' },
+      { id: 'rodri', name: 'РОДРИ', shortName: 'Родри', value: 5, chance: 0.11, rarity: 'uncommon', img: 'rodri.jpg' },
+      { id: 'valverde', name: 'ФЕДЕ ВАЛЬВЕРДЕ', shortName: 'Вальверде', value: 2, chance: 0.12, rarity: 'common', img: 'valverde.jpg' },
+      { id: 'bruno', name: 'БРУНУ ФЕРНАНДЕШ', shortName: 'Б.Фернандеш', value: 1, chance: 0.13, rarity: 'common', img: 'bruno.jpg' },
+      { id: 'oblak', name: 'ЯН ОБЛАК', shortName: 'Облак', value: 1, chance: 0.12, rarity: 'common', img: 'oblak.jpg' }
+    ];
+
+    // Загрузка сохранения
+    let gems = 10;
+    let currentCard = null;
+    let inventory = [];
+
+    function saveGame() {
+      const data = {
+        gems: gems,
+        inventory: inventory.map(p => p.id),
+        currentCard: currentCard ? currentCard.id : null
+      };
+      localStorage.setItem('footballCardsSave', JSON.stringify(data));
+    }
+
+    function loadGame() {
+      const saved = localStorage.getItem('footballCardsSave');
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          gems = data.gems || 10;
+          inventory = (data.inventory || []).map(id => players.find(p => p.id === id)).filter(Boolean);
+          currentCard = data.currentCard ? players.find(p => p.id === data.currentCard) : null;
+        } catch(e) {
+          console.log('Ошибка загрузки, сброс');
+          gems = 10;
+          inventory = [];
+          currentCard = null;
+        }
+      }
+    }
+
+    const gemDisplay = document.getElementById('gemDisplay');
+    const cardContainer = document.getElementById('cardContainer');
+    const statusMessage = document.getElementById('statusMessage');
+    const openPackBtn = document.getElementById('openPackBtn');
+    const open10Btn = document.getElementById('open10Btn');
+    const sellBtn = document.getElementById('sellBtn');
+    const inventoryContainer = document.getElementById('inventoryContainer');
+    const collectionPreview = document.getElementById('collectionPreview');
+    const ronaldoMessage = document.getElementById('ronaldoMessage');
+
+    function renderCollectionPreview() {
+      collectionPreview.innerHTML = '';
+      players.forEach(p => {
+        const mini = document.createElement('div');
+        mini.className = 'mini-card';
+        const chanceText = (p.chance * 100).toFixed(1) + '%';
+        mini.innerHTML = `<img src="${p.img}" onerror="this.onerror=null; this.src='placeholder.jpg';"><span>${p.shortName} ${chanceText}</span>`;
+        collectionPreview.appendChild(mini);
+      });
+    }
+
+    function spawnConfetti() {
+      for (let i = 0; i < 60; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.background = `hsl(${Math.random() * 360}, 80%, 60%)`;
+        confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        confetti.style.animationDelay = Math.random() * 0.5 + 's';
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 3500);
+      }
+    }
+
+    function showRonaldoMessage() {
+      ronaldoMessage.style.display = 'block';
+      spawnConfetti();
+      setTimeout(() => { ronaldoMessage.style.display = 'none'; }, 2500);
+    }
+
+    function updateUI() {
+      gemDisplay.textContent = gems;
+
+      if (currentCard) {
+        cardContainer.classList.remove('silhouette', 'rainbow-glow', 'legendary-glow');
+        
+        if (currentCard.id === 'ronaldo') {
+          cardContainer.classList.add('rainbow-glow');
+        } else if (currentCard.rarity === 'legendary') {
+          cardContainer.classList.add('legendary-glow');
+        }
+
+        cardContainer.innerHTML = `
+          <img src="${currentCard.img}" alt="${currentCard.name}" class="player-img" onerror="this.onerror=null; this.src='placeholder.jpg';">
+          <div class="player-name">${currentCard.shortName}</div>
+          <div class="coin-value">💰 ${currentCard.value} гемов</div>
+        `;
+      } else {
+        cardContainer.classList.add('silhouette');
+        cardContainer.classList.remove('rainbow-glow', 'legendary-glow');
+        cardContainer.innerHTML = `<span class="silhouette-text">???</span>`;
+      }
+
+      inventoryContainer.innerHTML = '';
+      if (inventory.length === 0) {
+        inventoryContainer.innerHTML = '<span style="opacity:0.7;">📭 Пусто</span>';
+      } else {
+        inventory.forEach((player, index) => {
+          const invItem = document.createElement('div');
+          invItem.className = 'inv-item';
+          invItem.innerHTML = `<img src="${player.img}" onerror="this.onerror=null; this.src='placeholder.jpg';"><span>${player.shortName}</span><span>💎${player.value}</span>`;
+          invItem.addEventListener('click', () => sellFromInventory(index));
+          inventoryContainer.appendChild(invItem);
+        });
+      }
+
+      openPackBtn.disabled = (gems < 5);
+      open10Btn.disabled = (gems < 50);
+      sellBtn.disabled = (currentCard === null);
+      
+      if (gems < 5 && !currentCard) statusMessage.textContent = 'Не хватает гемов! Продай карточки.';
+      else if (currentCard) statusMessage.textContent = `На столе: ${currentCard.shortName}`;
+      else statusMessage.textContent = 'Купи карточку за 5 гемов';
+      
+      saveGame();
+    }
+
+    function getRandomPlayer() {
+      const rand = Math.random();
+      let cumulative = 0;
+      for (let p of players) {
+        cumulative += p.chance;
+        if (rand < cumulative) return p;
+      }
+      return players[players.length - 1];
+    }
+
+    function openPack() {
+      if (gems < 5) return;
+      gems -= 5;
+      currentCard = null;
+      updateUI();
+      
+      cardContainer.classList.add('silhouette');
+      cardContainer.innerHTML = `<span class="silhouette-text">❓</span>`;
+      statusMessage.textContent = 'Вскрываем...';
+      openPackBtn.disabled = true;
+      open10Btn.disabled = true;
+      sellBtn.disabled = true;
+
+      setTimeout(() => {
+        const newPlayer = getRandomPlayer();
+        currentCard = newPlayer;
+        inventory.push(newPlayer);
+        if (newPlayer.id === 'ronaldo') showRonaldoMessage();
+        updateUI();
+      }, 650);
+    }
+
+    function open10Packs() {
+      if (gems < 50) return;
+      gems -= 50;
+      currentCard = null;
+      updateUI();
+      
+      cardContainer.classList.add('silhouette');
+      cardContainer.innerHTML = `<span class="silhouette-text">10x</span>`;
+      statusMessage.textContent = 'Открываем 10 карточек...';
+      openPackBtn.disabled = true;
+      open10Btn.disabled = true;
+      sellBtn.disabled = true;
+
+      setTimeout(() => {
+        let ronaldoFound = false;
+        for (let i = 0; i < 10; i++) {
+          const newPlayer = getRandomPlayer();
+          inventory.push(newPlayer);
+          if (newPlayer.id === 'ronaldo') ronaldoFound = true;
+        }
+        currentCard = inventory[inventory.length - 1];
+        if (ronaldoFound) showRonaldoMessage();
+        updateUI();
+      }, 1000);
+    }
+
+    function sellCard() {
+      if (!currentCard) return;
+      const index = inventory.findIndex(p => p === currentCard);
+      if (index !== -1) inventory.splice(index, 1);
+      gems += currentCard.value;
+      currentCard = null;
+      updateUI();
+    }
+
+    function sellFromInventory(index) {
+      const player = inventory[index];
+      if (currentCard === player) currentCard = null;
+      gems += player.value;
+      inventory.splice(index, 1);
+      updateUI();
+    }
+
+    openPackBtn.addEventListener('click', openPack);
+    open10Btn.addEventListener('click', open10Packs);
+    sellBtn.addEventListener('click', sellCard);
+    cardContainer.addEventListener('click', () => { if (!currentCard && gems >= 5) openPack(); });
+
+    loadGame();
+    renderCollectionPreview();
+    updateUI();
+  })();
+</script>
+</body>
+</html>
